@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Arka — Creative Designer & Usability Engineer</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&family=Playfair+Display:ital,wght@1,400;1,700&display=swap" rel="stylesheet" />
+
+<style>
+  :root {
+    --bg: #080808;
+    --surface: #0f0f0f;
+    --border: rgba(255,255,255,0.07);
+    --text: #e8e4dc;
+    --muted: #5a5650;
+    --accent: #c8f53c;
+    --accent2: #ff5733;
+    --accent3: #3cf5d4;
+    --font-display: 'Syne', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+    --font-serif: 'Playfair Display', serif;
+  }
+
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-display);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  #cursor {
+    position: fixed; top:0; left:0; width:12px; height:12px;
+    background: var(--accent); border-radius:50%;
+    pointer-events:none; z-index:9999;
+    transform: translate(-50%,-50%);
+    transition: transform 0.1s, width 0.3s, height 0.3s, background 0.3s;
+    mix-blend-mode: difference;
+  }
+  #cursor-ring {
+    position:fixed; top:0; left:0; width:40px; height:40px;
+    border:1px solid rgba(200,245,60,0.4); border-radius:50%;
+    pointer-events:none; z-index:9998;
+    transform: translate(-50%,-50%);
+    transition: transform 0.15s ease-out, width 0.3s, height 0.3s;
+  }
+  body:has(a:hover) #cursor, body:has(button:hover) #cursor { width:20px; height:20px; }
+
+  /* NAV */
+  nav {
+    position: fixed; top:0; left:0; right:0; z-index:100;
+    display:flex; justify-content:space-between; align-items:center;
+    padding: 24px 48px;
+    mix-blend-mode: normal;
+  }
+  nav::before {
+    content:''; position:absolute; inset:0;
+    background: linear-gradient(to bottom, rgba(8,8,8,0.9), transparent);
+    backdrop-filter: blur(0px);
+    pointer-events: none;
+  }
+  .nav-logo {
+    font-size: 13px; font-family: var(--font-mono); color: var(--accent);
+    letter-spacing: 0.2em; text-transform:uppercase; position:relative;
+    text-decoration:none;
+  }
+  .nav-links { display:flex; gap:36px; position:relative; }
+  .nav-links a {
+    font-size:12px; font-family:var(--font-mono); color:var(--muted);
+    text-decoration:none; letter-spacing:0.15em; text-transform:uppercase;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--text); }
+
+  /* HERO */
+  #hero {
+    position:relative; height:100vh; display:flex; flex-direction:column;
+    justify-content:flex-end; padding: 0 48px 64px;
+    overflow:hidden;
+  }
+  #canvas-hero {
+    position:absolute; inset:0; width:100%; height:100%;
+    z-index:0;
+  }
+  .hero-tag {
+    font-family:var(--font-mono); font-size:11px; color:var(--accent);
+    letter-spacing:0.25em; text-transform:uppercase; margin-bottom:24px;
+    position:relative; z-index:2;
+    animation: fadeUp 1s 0.3s both;
+  }
+  .hero-name {
+    font-size: clamp(72px, 10vw, 152px); font-weight:800; line-height:0.9;
+    position:relative; z-index:2; letter-spacing:-0.03em;
+    animation: fadeUp 1s 0.5s both;
+  }
+  .hero-name em {
+    font-family: var(--font-serif); font-weight:400; font-style:italic;
+    color: transparent; -webkit-text-stroke: 1px rgba(232,228,220,0.4);
+  }
+  .hero-sub {
+    margin-top:32px; display:flex; justify-content:space-between; align-items:flex-end;
+    position:relative; z-index:2;
+    animation: fadeUp 1s 0.7s both;
+  }
+  .hero-desc {
+    max-width: 360px; font-size:15px; line-height:1.7; color: var(--muted);
+    font-family: var(--font-mono); font-weight:300;
+  }
+  .hero-desc strong { color: var(--text); font-weight:400; }
+  .hero-scroll {
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    font-family:var(--font-mono); font-size:10px; color:var(--muted);
+    letter-spacing:0.2em; text-transform:uppercase;
+  }
+  .scroll-line {
+    width:1px; height:64px; background:linear-gradient(to bottom, var(--accent), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+  @keyframes scrollPulse { 0%,100%{opacity:0.3} 50%{opacity:1} }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(40px)} to{opacity:1;transform:none} }
+
+  /* MARQUEE */
+  .marquee-wrap {
+    border-top:1px solid var(--border); border-bottom:1px solid var(--border);
+    overflow:hidden; padding:16px 0; background:var(--surface);
+  }
+  .marquee-track {
+    display:flex; gap:0; white-space:nowrap;
+    animation: marquee 20s linear infinite;
+  }
+  .marquee-item {
+    font-size:12px; font-family:var(--font-mono); color:var(--muted);
+    letter-spacing:0.15em; text-transform:uppercase;
+    padding:0 48px; display:flex; align-items:center; gap:48px;
+  }
+  .marquee-dot { width:4px; height:4px; background:var(--accent); border-radius:50%; }
+  @keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+  /* SECTION BASE */
+  section { padding: 120px 48px; }
+  .section-label {
+    font-family:var(--font-mono); font-size:11px; color:var(--accent);
+    letter-spacing:0.25em; text-transform:uppercase; margin-bottom:16px;
+    display:flex; align-items:center; gap:16px;
+  }
+  .section-label::before {
+    content:''; width:32px; height:1px; background:var(--accent);
+  }
+  .section-title {
+    font-size:clamp(40px,5vw,72px); font-weight:700; line-height:1.05;
+    letter-spacing:-0.02em; margin-bottom:80px;
+  }
+  .section-title em {
+    font-family:var(--font-serif); font-style:italic; font-weight:400; color:var(--accent);
+  }
+
+  /* ABOUT */
+  #about { border-top:1px solid var(--border); }
+  .about-grid {
+    display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:start;
+  }
+  .about-text p {
+    font-size:17px; line-height:1.85; color:var(--muted); margin-bottom:24px;
+    font-family:var(--font-mono); font-weight:300;
+  }
+  .about-text p strong { color:var(--text); font-weight:400; }
+  .about-stats { display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--border); border:1px solid var(--border); }
+  .stat-box {
+    padding:32px; background:var(--surface);
+    transition: background 0.3s;
+  }
+  .stat-box:hover { background: #141414; }
+  .stat-number {
+    font-size:52px; font-weight:800; line-height:1; color:var(--text);
+    letter-spacing:-0.03em;
+  }
+  .stat-number span { color:var(--accent); }
+  .stat-label {
+    font-family:var(--font-mono); font-size:11px; color:var(--muted);
+    letter-spacing:0.15em; text-transform:uppercase; margin-top:8px;
+  }
+  .about-canvas-wrap {
+    grid-column: 1 / -1;
+    height:300px; border:1px solid var(--border); overflow:hidden;
+    position:relative; border-radius:2px; margin-top:40px;
+  }
+  #canvas-about { width:100%; height:100%; display:block; }
+  .about-canvas-label {
+    position:absolute; bottom:16px; left:24px;
+    font-family:var(--font-mono); font-size:10px; color:var(--muted);
+    letter-spacing:0.2em; text-transform:uppercase;
+  }
+
+  /* SKILLS */
+  #skills { border-top:1px solid var(--border); }
+  .skills-grid {
+    display:grid; grid-template-columns:repeat(3,1fr); gap:1px;
+    background:var(--border); border:1px solid var(--border);
+  }
+  .skill-card {
+    padding:40px 36px; background:var(--surface);
+    transition: background 0.4s, transform 0.3s;
+    position:relative; overflow:hidden;
+  }
+  .skill-card::after {
+    content:''; position:absolute; bottom:0; left:0; right:0; height:2px;
+    background: linear-gradient(to right, var(--accent), transparent);
+    transform: scaleX(0); transform-origin:left;
+    transition: transform 0.4s;
+  }
+  .skill-card:hover { background:#111; }
+  .skill-card:hover::after { transform:scaleX(1); }
+  .skill-icon {
+    font-size:32px; margin-bottom:20px; display:block;
+    filter: grayscale(1); transition:filter 0.3s;
+  }
+  .skill-card:hover .skill-icon { filter:none; }
+  .skill-name {
+    font-size:20px; font-weight:700; margin-bottom:12px; letter-spacing:-0.01em;
+  }
+  .skill-desc {
+    font-family:var(--font-mono); font-size:12px; color:var(--muted);
+    line-height:1.7; font-weight:300;
+  }
+  .skill-tags { margin-top:20px; display:flex; flex-wrap:wrap; gap:8px; }
+  .skill-tag {
+    font-family:var(--font-mono); font-size:10px; color:var(--accent);
+    border:1px solid rgba(200,245,60,0.25); padding:4px 10px;
+    letter-spacing:0.1em; text-transform:uppercase;
+  }
+
+  /* WORK */
+  #work { border-top:1px solid var(--border); }
+  .work-items { display:flex; flex-direction:column; gap:1px; background:var(--border); border:1px solid var(--border); }
+  .work-item {
+    display:grid; grid-template-columns:80px 1fr auto;
+    align-items:center; padding:36px 40px; background:var(--surface);
+    gap:40px; cursor:pointer;
+    transition: background 0.3s, padding 0.3s;
+    text-decoration:none; color:inherit;
+  }
+  .work-item:hover { background:#111; padding-left:56px; }
+  .work-num {
+    font-family:var(--font-mono); font-size:11px; color:var(--muted);
+    letter-spacing:0.15em;
+  }
+  .work-info h3 {
+    font-size:22px; font-weight:700; letter-spacing:-0.01em; margin-bottom:6px;
+  }
+  .work-info p {
+    font-family:var(--font-mono); font-size:11px; color:var(--muted);
+    letter-spacing:0.1em; text-transform:uppercase;
+  }
+  .work-arrow {
+    width:40px; height:40px; border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center;
+    color:var(--muted); font-size:18px;
+    transition: border-color 0.3s, color 0.3s, transform 0.3s;
+  }
+  .work-item:hover .work-arrow {
+    border-color:var(--accent); color:var(--accent);
+    transform: rotate(-45deg);
+  }
+  .work-cta {
+    margin-top:48px; display:inline-flex; align-items:center; gap:16px;
+    font-family:var(--font-mono); font-size:12px; letter-spacing:0.15em;
+    text-transform:uppercase; color:var(--text); text-decoration:none;
+    padding:16px 32px; border:1px solid var(--border);
+    transition: border-color 0.3s, background 0.3s, color 0.3s;
+  }
+  .work-cta:hover { border-color:var(--accent); color:var(--accent); background:rgba(200,245,60,0.04); }
+
+  /* 3D SPHERE SECTION */
+  #canvas-section {
+    border-top:1px solid var(--border);
+    height:500px; position:relative; overflow:hidden;
+  }
+  #canvas-middle { position:absolute; inset:0; width:100%; height:100%; }
+  .canvas-overlay-text {
+    position:absolute; inset:0; display:flex; flex-direction:column;
+    justify-content:center; align-items:center; text-align:center;
+    pointer-events:none; z-index:2;
+  }
+  .canvas-overlay-text h2 {
+    font-size:clamp(32px,4vw,56px); font-weight:800; letter-spacing:-0.02em;
+    line-height:1.1;
+  }
+  .canvas-overlay-text h2 em {
+    font-family:var(--font-serif); font-style:italic; font-weight:400;
+    color:var(--accent);
+  }
+  .canvas-overlay-text p {
+    font-family:var(--font-mono); font-size:12px; color:var(--muted);
+    letter-spacing:0.15em; text-transform:uppercase; margin-top:16px;
+  }
+
+  /* CONTACT */
+  #contact { border-top:1px solid var(--border); text-align:center; }
+  .contact-big {
+    font-size:clamp(48px,8vw,120px); font-weight:800; line-height:1;
+    letter-spacing:-0.04em; margin-bottom:48px;
+  }
+  .contact-big em {
+    font-family:var(--font-serif); font-style:italic; font-weight:400;
+    color:var(--accent); display:block;
+  }
+  .contact-email {
+    display:inline-flex; align-items:center; gap:16px;
+    font-family:var(--font-mono); font-size:16px; color:var(--text);
+    text-decoration:none; border-bottom:1px solid var(--accent); padding-bottom:4px;
+    letter-spacing:0.05em; margin-bottom:64px;
+    transition: color 0.3s;
+  }
+  .contact-email:hover { color:var(--accent); }
+  .contact-socials { display:flex; justify-content:center; gap:24px; flex-wrap:wrap; }
+  .social-link {
+    font-family:var(--font-mono); font-size:11px; color:var(--muted);
+    text-decoration:none; letter-spacing:0.15em; text-transform:uppercase;
+    padding:12px 24px; border:1px solid var(--border);
+    transition: border-color 0.3s, color 0.3s;
+  }
+  .social-link:hover { border-color:var(--accent); color:var(--accent); }
+
+  /* FOOTER */
+  footer {
+    border-top:1px solid var(--border);
+    padding: 24px 48px;
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  footer p { font-family:var(--font-mono); font-size:11px; color:var(--muted); letter-spacing:0.1em; }
+  .footer-accent { color:var(--accent); }
+
+  /* NOISE OVERLAY */
+  body::after {
+    content:''; position:fixed; inset:0; z-index:9997; pointer-events:none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    opacity:0.025; background-size:200px 200px;
+  }
+
+  @media(max-width:768px) {
+    nav { padding:20px 24px; }
+    .nav-links { display:none; }
+    section { padding:80px 24px; }
+    #hero { padding:0 24px 48px; }
+    .about-grid { grid-template-columns:1fr; gap:48px; }
+    .skills-grid { grid-template-columns:1fr; }
+    .work-item { grid-template-columns:1fr; }
+    .work-num { display:none; }
+    footer { flex-direction:column; gap:12px; text-align:center; padding:20px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">Arka.</a>
+  <div class="nav-links">
+    <a href="#about">About</a>
+    <a href="#skills">Skills</a>
+    <a href="#work">Work</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="canvas-hero"></canvas>
+  <div class="hero-tag">Creative Designer &amp; Usability Engineer — Auckland, NZ</div>
+  <h1 class="hero-name">
+    Arka<br><em>Jyoti Das</em>
+  </h1>
+  <div class="hero-sub">
+    <p class="hero-desc">
+      <strong>HCI-driven design</strong> meets AI-powered creativity. 
+      Building experiences where human intuition and machine intelligence converge.
+    </p>
+    <div class="hero-scroll">
+      <div class="scroll-line"></div>
+      <span>Scroll</span>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <!-- first set -->
+    <span class="marquee-item">Figma <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Framer <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Midjourney <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Prompt Engineering <span class="marquee-dot"></span></span>
+    <span class="marquee-item">HCI Research <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Usability Testing <span class="marquee-dot"></span></span>
+    <span class="marquee-item">AI Tools <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Citrus Design Agency <span class="marquee-dot"></span></span>
+    <span class="marquee-item">UX Design <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Visual Identity <span class="marquee-dot"></span></span>
+    <!-- duplicate for seamless loop -->
+    <span class="marquee-item">Figma <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Framer <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Midjourney <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Prompt Engineering <span class="marquee-dot"></span></span>
+    <span class="marquee-item">HCI Research <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Usability Testing <span class="marquee-dot"></span></span>
+    <span class="marquee-item">AI Tools <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Citrus Design Agency <span class="marquee-dot"></span></span>
+    <span class="marquee-item">UX Design <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Visual Identity <span class="marquee-dot"></span></span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-label">About</div>
+  <h2 class="section-title">Designing at the<br>edge of <em>human & machine</em></h2>
+  <div class="about-grid">
+    <div class="about-text">
+      <p>I'm <strong>Arka</strong> — a Creative Designer and Usability Engineer with deep roots in <strong>Human-Computer Interaction</strong>. My work lives at the intersection of cognitive science, visual design, and emerging AI.</p>
+      <p>I founded and ran <strong>Citrus Design Agency</strong> for 3 years, building brand identities and digital experiences for clients across industries. That chapter sharpened my ability to translate complex briefs into clear, compelling design systems.</p>
+      <p>Now based in <strong>Auckland, New Zealand</strong>, I work independently — leveraging AI tools not as shortcuts, but as creative collaborators. I'm fluent in Figma, Framer, Midjourney, and the art of <strong>prompt engineering</strong>.</p>
+      <p>If you have an idea worth building, <strong>I want to hear it.</strong></p>
+    </div>
+    <div class="about-stats">
+      <div class="stat-box">
+        <div class="stat-number">3<span>+</span></div>
+        <div class="stat-label">Years Running<br>Citrus Design</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number">50<span>+</span></div>
+        <div class="stat-label">Projects on<br>Behance</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number">AI<span>×</span></div>
+        <div class="stat-label">Design Workflows<br>Integrated</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number">∞<span></span></div>
+        <div class="stat-label">Ideas Worth<br>Building</div>
+      </div>
+    </div>
+    <div class="about-canvas-wrap">
+      <canvas id="canvas-about"></canvas>
+      <div class="about-canvas-label">// Neural Design Space</div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-label">Capabilities</div>
+  <h2 class="section-title">What I <em>bring</em> to the table</h2>
+  <div class="skills-grid">
+    <div class="skill-card">
+      <span class="skill-icon">🧠</span>
+      <div class="skill-name">HCI & Usability</div>
+      <p class="skill-desc">Grounded in Human-Computer Interaction research. I design with cognitive load, mental models, and interaction affordances at the core — not as afterthoughts.</p>
+      <div class="skill-tags">
+        <span class="skill-tag">User Research</span>
+        <span class="skill-tag">Usability Testing</span>
+        <span class="skill-tag">Cognitive Design</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <span class="skill-icon">🎨</span>
+      <div class="skill-name">Visual & UI Design</div>
+      <p class="skill-desc">From brand identity to pixel-perfect interfaces. I craft design systems that are beautiful, scalable, and rooted in purpose — not decoration.</p>
+      <div class="skill-tags">
+        <span class="skill-tag">Figma</span>
+        <span class="skill-tag">Framer</span>
+        <span class="skill-tag">Brand Identity</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <span class="skill-icon">🤖</span>
+      <div class="skill-name">AI-Powered Design</div>
+      <p class="skill-desc">I don't just use AI tools — I engineer them. Midjourney, generative workflows, and precision prompt design let me produce at a speed and quality that wasn't possible before.</p>
+      <div class="skill-tags">
+        <span class="skill-tag">Midjourney</span>
+        <span class="skill-tag">Prompt Engineering</span>
+        <span class="skill-tag">Gen AI Workflows</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <span class="skill-icon">🏢</span>
+      <div class="skill-name">Agency Leadership</div>
+      <p class="skill-desc">3 years building and running Citrus Design Agency taught me how to manage creative teams, client relationships, and deliver at a professional standard under pressure.</p>
+      <div class="skill-tags">
+        <span class="skill-tag">Project Management</span>
+        <span class="skill-tag">Client Strategy</span>
+        <span class="skill-tag">Creative Direction</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <span class="skill-icon">⚡</span>
+      <div class="skill-name">Prototyping & Motion</div>
+      <p class="skill-desc">High-fidelity interactive prototypes that feel real. I bridge the gap between static design and live product with Framer and advanced Figma prototyping.</p>
+      <div class="skill-tags">
+        <span class="skill-tag">Framer</span>
+        <span class="skill-tag">Motion Design</span>
+        <span class="skill-tag">Interactive Proto</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <span class="skill-icon">🔬</span>
+      <div class="skill-name">Research & Strategy</div>
+      <p class="skill-desc">Design without research is decoration. I run user interviews, usability studies, and heuristic evaluations to ground every design decision in evidence.</p>
+      <div class="skill-tags">
+        <span class="skill-tag">User Interviews</span>
+        <span class="skill-tag">Heuristics</span>
+        <span class="skill-tag">Journey Mapping</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WORK -->
+<section id="work">
+  <div class="section-label">Selected Work</div>
+  <h2 class="section-title">Projects &amp; <em>experiments</em></h2>
+  <div class="work-items">
+    <a class="work-item" href="https://www.behance.net/arkajyd" target="_blank" rel="noopener">
+      <div class="work-num">01</div>
+      <div class="work-info">
+        <h3>Brand Identity & Visual Systems</h3>
+        <p>Branding · Visual Identity · Typography</p>
+      </div>
+      <div class="work-arrow">↗</div>
+    </a>
+    <a class="work-item" href="https://www.behance.net/arkajyd" target="_blank" rel="noopener">
+      <div class="work-num">02</div>
+      <div class="work-info">
+        <h3>UX Design & Usability Research</h3>
+        <p>HCI · User Research · Interaction Design</p>
+      </div>
+      <div class="work-arrow">↗</div>
+    </a>
+    <a class="work-item" href="https://www.behance.net/arkajyd" target="_blank" rel="noopener">
+      <div class="work-num">03</div>
+      <div class="work-info">
+        <h3>AI-Generated Visuals & Campaigns</h3>
+        <p>Midjourney · Prompt Engineering · Art Direction</p>
+      </div>
+      <div class="work-arrow">↗</div>
+    </a>
+    <a class="work-item" href="https://www.behance.net/arkajyd" target="_blank" rel="noopener">
+      <div class="work-num">04</div>
+      <div class="work-info">
+        <h3>Digital Product Design</h3>
+        <p>Figma · Framer · Prototyping · Design Systems</p>
+      </div>
+      <div class="work-arrow">↗</div>
+    </a>
+    <a class="work-item" href="https://www.behance.net/arkajyd" target="_blank" rel="noopener">
+      <div class="work-num">05</div>
+      <div class="work-info">
+        <h3>Citrus Design Agency — Selected Cases</h3>
+        <p>Agency Work · Client Projects · Multi-discipline</p>
+      </div>
+      <div class="work-arrow">↗</div>
+    </a>
+  </div>
+  <a href="https://www.behance.net/arkajyd" target="_blank" rel="noopener" class="work-cta">
+    View Full Portfolio on Behance <span>↗</span>
+  </a>
+</section>
+
+<!-- 3D CANVAS BREAK -->
+<div id="canvas-section">
+  <canvas id="canvas-middle"></canvas>
+  <div class="canvas-overlay-text">
+    <h2>Got an <em>idea?</em><br>Let's make it real.</h2>
+    <p>// Powered by curiosity · Designed by intent</p>
+  </div>
+</div>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-label">Contact</div>
+  <div class="contact-big">
+    Let's<br><em>talk.</em>
+  </div>
+  <a href="mailto:arkajyoti.das99@gmail.com" class="contact-email">
+    arkajyoti.das99@gmail.com ↗
+  </a>
+  <div class="contact-socials">
+    <a href="https://www.behance.net/arkajyd" target="_blank" rel="noopener" class="social-link">Behance</a>
+    <a href="mailto:arkajyoti.das99@gmail.com" class="social-link">Email</a>
+    <a href="#" class="social-link">Auckland, NZ</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2025 <span class="footer-accent">Arka</span>. Creative Designer & Usability Engineer.</p>
+  <p class="footer-accent">Auckland, New Zealand</p>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ── CUSTOM CURSOR ── */
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cursor.style.left = mx+'px'; cursor.style.top = my+'px'; });
+function animateRing() {
+  rx += (mx-rx)*0.12; ry += (my-ry)*0.12;
+  ring.style.left = rx+'px'; ring.style.top = ry+'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+/* ── HERO CANVAS — Floating Particles ── */
+(function heroCanvas() {
+  const canvas = document.getElementById('canvas-hero');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setSize(canvas.parentElement.clientWidth, canvas.parentElement.clientHeight);
+
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(60, canvas.parentElement.clientWidth/canvas.parentElement.clientHeight, 0.1, 100);
+  cam.position.z = 5;
+
+  /* Background grid */
+  const gridHelper = new THREE.GridHelper(30, 30, 0x1a1a1a, 0x111111);
+  gridHelper.rotation.x = Math.PI/6;
+  gridHelper.position.y = -3;
+  scene.add(gridHelper);
+
+  /* Particles */
+  const count = 1200;
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(count*3);
+  const colors = new Float32Array(count*3);
+  for(let i=0;i<count;i++){
+    pos[i*3]   = (Math.random()-0.5)*20;
+    pos[i*3+1] = (Math.random()-0.5)*12;
+    pos[i*3+2] = (Math.random()-0.5)*10;
+    const t = Math.random();
+    if(t<0.05){ colors[i*3]=0.78; colors[i*3+1]=0.96; colors[i*3+2]=0.23; } // accent
+    else { colors[i*3]=0.3+t*0.2; colors[i*3+1]=0.28+t*0.2; colors[i*3+2]=0.25+t*0.2; }
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  geo.setAttribute('color', new THREE.BufferAttribute(colors,3));
+  const mat = new THREE.PointsMaterial({ size:0.04, vertexColors:true, transparent:true, opacity:0.8 });
+  scene.add(new THREE.Points(geo, mat));
+
+  /* Wireframe torus */
+  const torusGeo = new THREE.TorusGeometry(2.5, 0.6, 16, 80);
+  const torusMat = new THREE.MeshBasicMaterial({ color:0x1a1a1a, wireframe:true });
+  const torus = new THREE.Mesh(torusGeo, torusMat);
+  torus.position.set(4, 0, -2);
+  scene.add(torus);
+
+  /* Wireframe icosahedron */
+  const icoGeo = new THREE.IcosahedronGeometry(1.2, 1);
+  const icoMat = new THREE.MeshBasicMaterial({ color:0x222222, wireframe:true });
+  const ico = new THREE.Mesh(icoGeo, icoMat);
+  ico.position.set(-5, 1, -1);
+  scene.add(ico);
+
+  let mx2 = 0, my2 = 0;
+  document.addEventListener('mousemove', e=>{
+    mx2 = (e.clientX/window.innerWidth - 0.5)*2;
+    my2 = (e.clientY/window.innerHeight - 0.5)*2;
+  });
+
+  let t = 0;
+  function render() {
+    requestAnimationFrame(render);
+    t += 0.005;
+    torus.rotation.x = t*0.3; torus.rotation.y = t*0.5;
+    ico.rotation.x = t*0.4; ico.rotation.z = t*0.2;
+    cam.position.x += (mx2*0.5 - cam.position.x)*0.05;
+    cam.position.y += (-my2*0.3 - cam.position.y)*0.05;
+    cam.lookAt(scene.position);
+    renderer.render(scene, cam);
+  }
+  render();
+
+  window.addEventListener('resize', ()=>{
+    const w = canvas.parentElement.clientWidth, h = canvas.parentElement.clientHeight;
+    cam.aspect = w/h; cam.updateProjectionMatrix();
+    renderer.setSize(w,h);
+  });
+})();
+
+/* ── ABOUT CANVAS — Wave field ── */
+(function aboutCanvas() {
+  const canvas = document.getElementById('canvas-about');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  const w = canvas.parentElement.clientWidth, h = canvas.parentElement.clientHeight;
+  renderer.setSize(w, h);
+
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(50, w/h, 0.1, 100);
+  cam.position.set(0, 4, 8); cam.lookAt(0,0,0);
+
+  const cols=80, rows=50;
+  const geo = new THREE.BufferGeometry();
+  const positions = new Float32Array(cols*rows*3);
+  const colorsArr = new Float32Array(cols*rows*3);
+
+  for(let i=0;i<cols;i++) for(let j=0;j<rows;j++){
+    const idx=(i*rows+j)*3;
+    positions[idx]   = (i/(cols-1)-0.5)*16;
+    positions[idx+1] = 0;
+    positions[idx+2] = (j/(rows-1)-0.5)*8;
+    colorsArr[idx]=0.35; colorsArr[idx+1]=0.33; colorsArr[idx+2]=0.30;
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(positions,3));
+  geo.setAttribute('color', new THREE.BufferAttribute(colorsArr,3));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({size:0.06,vertexColors:true,transparent:true,opacity:0.9}));
+  scene.add(pts);
+
+  let t=0;
+  function render(){
+    requestAnimationFrame(render); t+=0.015;
+    const pos = geo.attributes.position;
+    const col = geo.attributes.color;
+    for(let i=0;i<cols;i++) for(let j=0;j<rows;j++){
+      const idx=i*rows+j;
+      const x = pos.getX(idx), z = pos.getZ(idx);
+      const wave = Math.sin(x*0.8+t)*0.3 + Math.sin(z*1.2+t*1.3)*0.2;
+      pos.setY(idx, wave);
+      const v = (wave+0.5)/1;
+      if(v>0.7){ col.setXYZ(idx, 0.78, 0.96, 0.23); } // accent
+      else { col.setXYZ(idx, 0.2+v*0.2, 0.19+v*0.2, 0.17+v*0.2); }
+    }
+    pos.needsUpdate=true; col.needsUpdate=true;
+    renderer.render(scene,cam);
+  }
+  render();
+})();
+
+/* ── MIDDLE CANVAS — Rotating DNA-like double helix ── */
+(function middleCanvas() {
+  const canvas = document.getElementById('canvas-middle');
+  const parent = canvas.parentElement;
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setSize(parent.clientWidth, parent.clientHeight);
+  renderer.setClearColor(0x000000, 0);
+
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(60, parent.clientWidth/parent.clientHeight, 0.1, 200);
+  cam.position.z = 14;
+
+  /* Helix strands */
+  const helixPoints1 = [], helixPoints2 = [];
+  for(let i=0;i<200;i++){
+    const t = (i/199)*Math.PI*8 - Math.PI*4;
+    helixPoints1.push(new THREE.Vector3(Math.cos(t)*2, t*0.6, Math.sin(t)*2));
+    helixPoints2.push(new THREE.Vector3(Math.cos(t+Math.PI)*2, t*0.6, Math.sin(t+Math.PI)*2));
+  }
+  const curve1 = new THREE.CatmullRomCurve3(helixPoints1);
+  const curve2 = new THREE.CatmullRomCurve3(helixPoints2);
+  const tubeGeo1 = new THREE.TubeGeometry(curve1, 200, 0.06, 8, false);
+  const tubeGeo2 = new THREE.TubeGeometry(curve2, 200, 0.06, 8, false);
+  const tubeMat = new THREE.MeshBasicMaterial({ color:0x333333 });
+  const accentMat = new THREE.MeshBasicMaterial({ color:0xc8f53c });
+  scene.add(new THREE.Mesh(tubeGeo1, tubeMat));
+  scene.add(new THREE.Mesh(tubeGeo2, accentMat));
+
+  /* Rungs */
+  for(let i=0;i<40;i++){
+    const frac = i/39;
+    const p1 = curve1.getPoint(frac);
+    const p2 = curve2.getPoint(frac);
+    const rungGeo = new THREE.BufferGeometry().setFromPoints([p1,p2]);
+    const rungMat = new THREE.LineBasicMaterial({ color:0x222222, transparent:true, opacity:0.6 });
+    scene.add(new THREE.Line(rungGeo, rungMat));
+  }
+
+  /* Sphere nodes */
+  const sGeo = new THREE.SphereGeometry(0.12, 8, 8);
+  for(let i=0;i<30;i++){
+    const frac = i/29;
+    const p = (i%2===0 ? curve1 : curve2).getPoint(frac);
+    const m = new THREE.Mesh(sGeo, i%5===0 ? accentMat.clone() : new THREE.MeshBasicMaterial({color:0x2a2a2a}));
+    m.position.copy(p);
+    scene.add(m);
+  }
+
+  const group = new THREE.Group();
+  scene.children.forEach(c=>group.add(c));
+  scene.add(group);
+
+  let mx3=0, my3=0;
+  document.addEventListener('mousemove', e=>{ mx3=(e.clientX/window.innerWidth-0.5); my3=(e.clientY/window.innerHeight-0.5); });
+
+  let t=0;
+  function render(){
+    requestAnimationFrame(render); t+=0.005;
+    group.rotation.y = t + mx3*0.5;
+    group.rotation.x = my3*0.3;
+    renderer.render(scene,cam);
+  }
+  render();
+
+  window.addEventListener('resize',()=>{
+    const W=parent.clientWidth, H=parent.clientHeight;
+    cam.aspect=W/H; cam.updateProjectionMatrix();
+    renderer.setSize(W,H);
+  });
+})();
+
+/* ── SCROLL REVEAL ── */
+const revealEls = document.querySelectorAll('.skill-card, .work-item, .stat-box');
+const observer = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){ e.target.style.opacity='1'; e.target.style.transform='translateY(0)'; }
+  });
+},{threshold:0.1});
+revealEls.forEach(el=>{
+  el.style.opacity='0'; el.style.transform='translateY(24px)';
+  el.style.transition='opacity 0.7s ease, transform 0.7s ease';
+  observer.observe(el);
+});
+</script>
+</body>
+</html>
